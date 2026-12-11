@@ -1,8 +1,29 @@
 // Fase 1: Contexto. Registra objetivo/audiencia/dominio/restricciones y congela
 // la intención original (I*0, version 0).
+// Archivo autocontenido para pegar directo en el Dashboard de Supabase.
 
-import { handleOptions, jsonResponse } from "../_shared/cors.ts";
-import { serviceClient } from "../_shared/db.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function handleOptions(req: Request): Response | null {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  return null;
+}
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+function serviceClient() {
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY")!;
+  return createClient(url, key, { auth: { persistSession: false } });
+}
 
 Deno.serve(async (req) => {
   const pre = handleOptions(req);
@@ -33,6 +54,6 @@ Deno.serve(async (req) => {
     return jsonResponse({ sesion, intencion });
   } catch (e) {
     console.error(e);
-    return jsonResponse({ error: String(e?.message ?? e) }, 500);
+    return jsonResponse({ error: String((e as Error)?.message ?? e) }, 500);
   }
 });

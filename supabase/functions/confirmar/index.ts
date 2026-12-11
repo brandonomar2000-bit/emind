@@ -1,9 +1,34 @@
 // Fase 6: Confirmación. Se calcula U (certeza no autorizada, Ecuación 9) y, si la
 // intención cambió, se versiona (I*0 -> I*1) en vez de sobrescribir.
+// Archivo autocontenido para pegar directo en el Dashboard de Supabase.
 
-import { handleOptions, jsonResponse } from "../_shared/cors.ts";
-import { serviceClient } from "../_shared/db.ts";
-import { certezaNoAutorizada } from "../_shared/entropy.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function handleOptions(req: Request): Response | null {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  return null;
+}
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+function serviceClient() {
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY")!;
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+function certezaNoAutorizada(erOriginalNats: number, numAclaracionesRespondidas: number): number {
+  const ln2 = Math.log(2);
+  return erOriginalNats - numAclaracionesRespondidas * ln2;
+}
 
 interface ProblemaConAlternativa {
   alternativas: { session_id: string; intencion_version_id: string };
@@ -96,6 +121,6 @@ Deno.serve(async (req) => {
     return jsonResponse({ confirmacion });
   } catch (e) {
     console.error(e);
-    return jsonResponse({ error: String(e?.message ?? e) }, 500);
+    return jsonResponse({ error: String((e as Error)?.message ?? e) }, 500);
   }
 });
