@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --color-bg: #faf8f4;
+  --color-ink: #1c1a17;
+  --color-brand: #163a35;
+  --color-brand-ink: #0d2420;
+  --color-line: #e3ddd2;
+  --color-muted: #6b6155;
+  --color-ok: #1f7a4d;
+  --color-fail: #a3271e;
+  --color-warn: #a2650f;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+.card {
+  border: 1px solid var(--color-line);
+  background: #fff;
+  border-radius: 2px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+
+.badge-ok {
+  color: var(--color-ok);
+  border-color: color-mix(in srgb, var(--color-ok) 35%, transparent);
+  background: color-mix(in srgb, var(--color-ok) 8%, transparent);
+}
+
+.badge-fail {
+  color: var(--color-fail);
+  border-color: color-mix(in srgb, var(--color-fail) 35%, transparent);
+  background: color-mix(in srgb, var(--color-fail) 8%, transparent);
+}
+
+.badge-muted {
+  color: var(--color-muted);
+}
+
+.btn-primary {
+  background: var(--color-brand);
+  color: white;
+  border-radius: 2px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9rem;
+  transition: background 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-brand-ink);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  border-radius: 2px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9rem;
+  background: transparent;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-brand);
+}
+
+.input {
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.9rem;
+  background: #fff;
+  width: 100%;
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
+}
